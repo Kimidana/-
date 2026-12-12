@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T07:25:00.000Z",
+  "updatedAt": "2026-12-12T23:19:37.823Z",
   "users": [
     {
       "contact": "13587236619",
@@ -17,6 +17,14 @@
       "note": "用户自主申请",
       "status": "active",
       "createdAt": "2026-12-12T15:20:01.961Z"
+    },
+    {
+      "contact": "罒圆圆子彡",
+      "name": "罒圆圆子彡",
+      "amount": "19",
+      "note": "用户自主申请",
+      "status": "active",
+      "createdAt": "2026-12-12T23:19:37.823Z"
     }
   ],
   "requests": [
@@ -28,7 +36,7 @@
     {
       "contact": "罒圆圆子彡",
       "ts": 1797117346227,
-      "status": "pending"
+      "status": "approved"
     }
   ]
 }
