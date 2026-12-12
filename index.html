@@ -295,11 +295,12 @@
       <div class="pay-name">收款方：薯片(**鑫)</div>
       <div class="pay-tip">一次性付费 · 永久有效，支付后点击下方按钮解锁</div>
     </div>
-    <div class="modal-buttons">
-      <button class="btn btn-primary" id="vipActionBtn" onclick="activateVip()">我已支付，立即解锁</button>
+    <div class="modal-buttons" style="flex-direction:column;gap:10px;">
+      <input id="vipIdInput" placeholder="输入你的手机号或昵称（用于识别身份）" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:14px;outline:none;" />
+      <button class="btn btn-primary" id="vipActionBtn" onclick="activateVip()">我已支付，提交开通</button>
       <button class="btn btn-back" onclick="closeVip()">取消</button>
     </div>
-    <p style="text-align:center;color:var(--muted);font-size:11px;margin-top:14px;">永久会员权益保存在本机浏览器，更换设备需重新解锁</p>
+    <p style="text-align:center;color:var(--muted);font-size:11px;margin-top:14px;line-height:1.6;">付款后填写手机号/昵称并提交<br>管理员核对到账后会为你开通（通常几分钟内）</p>
   </div>
 </div>
 
@@ -342,7 +343,24 @@ function renderGame(html){ $('gameBody').innerHTML=html; }
 const GRADES=[1,2,3,4,5,6];
 const FREE_GRADES=[1,2,3];          // 免费可用年级
 let currentGrade = +(localStorage.getItem('lp_grade')||1);
-let isVip = localStorage.getItem('lp_vip')==='1';
+let isVip = false;                                  // 由服务端判定
+let vipContact = localStorage.getItem('lp_contact')||'';
+const VIP_DB_URL = "https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/users.json";
+
+/* 从服务端加载 VIP 状态 */
+async function loadVip(){
+  vipContact = localStorage.getItem('lp_contact')||'';
+  if(!vipContact){ isVip=false; renderVipState(); renderGradeBar(); return; }
+  try{
+    const r = await fetch(VIP_DB_URL+"?t="+Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    const u = (d.users||[]).find(x=>x.contact===vipContact);
+    if(u && u.status==='active'){ isVip=true; }
+    else if(u && u.status==='banned'){ isVip=false; if(window.__vipBannedAlerted!==vipContact){ window.__vipBannedAlerted=vipContact; alert('⛔ 你的账号已被停用，如有疑问请联系管理员'); } }
+    else { isVip=false; }
+  }catch(e){ /* 网络失败：保持当前状态，不降级 */ }
+  renderVipState(); renderGradeBar();
+}
 
 function renderGradeBar(){
   const box=$('gradeList'); if(!box) return;
@@ -376,16 +394,21 @@ function renderVipState(){
 function openVip(){
   $('vipModal').style.display='flex';
   const act=$('vipActionBtn');
+  const inp=$('vipIdInput');
+  if(inp) inp.value = localStorage.getItem('lp_contact')||'';
   if(isVip){ act.textContent='已开通'; act.disabled=true; }
-  else { act.textContent='立即开通'; act.disabled=false; }
+  else { act.textContent='我已支付，提交开通'; act.disabled=false; }
 }
 function closeVip(){ $('vipModal').style.display='none'; }
 function activateVip(){
-  isVip = true;
-  localStorage.setItem('lp_vip','1');
-  renderVipState(); renderGradeBar();
+  const inp=$('vipIdInput');
+  const v = (inp?inp.value:'').trim();
+  if(!v){ alert('请先填写你的手机号或昵称'); return; }
+  localStorage.setItem('lp_contact', v);
+  vipContact = v;
   closeVip();
-  alert('🎉 VIP 开通成功！全部年级与专属词库已解锁');
+  alert('✅ 已提交！\n\n请确认你已完成微信支付（¥19）。\n管理员核对到账后会为你开通 VIP，通常几分钟内完成。\n\n开通后重新打开本页面即可生效。');
+  loadVip();
 }
 function openVipGame(){
   if(!isVip){ openVip(); return; }
@@ -814,6 +837,7 @@ window.checkVw=function(idx){
 renderGradeBar();
 renderVipState();
 refreshHome();
+loadVip();
 </script>
 </body>
 </html>
