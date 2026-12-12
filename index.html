@@ -429,7 +429,7 @@ async function submitVipRequest(contact){
     const payload = btoa(unescape(encodeURIComponent(JSON.stringify({c:contact, t:Date.now()}))));
     await fetch("https://ntfy.sh/"+NTFY_TOPIC, {
       method:'POST',
-      headers:{'Title':'VIP申请','Priority':'high','Tags':'moneybag','Content-Type':'text/plain'},
+      headers:{'Title':'VIP-Request','Priority':'high','Tags':'moneybag','Content-Type':'text/plain'},
       body: payload
     });
   }catch(e){ /* 推送失败不阻断用户 */ }
