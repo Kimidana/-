@@ -1,0 +1,13 @@
+# 敏感配置
+baas-config.json
+*.env
+.xiaoyienv
+
+# 临时文件
+*.log
+*.zip
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
