@@ -144,8 +144,7 @@ function doLogin(){
   document.getElementById('loginView').style.display='none';
   document.getElementById('mainView').style.display='block';
   document.getElementById('fab').style.display='block';
-  loadData(true);
-  loadRequests();
+  loadData(true).then(()=>loadRequests());
   if(window.__reqTimer) clearInterval(window.__reqTimer);
   window.__reqTimer=setInterval(loadRequests, 15000);
 }
@@ -168,7 +167,7 @@ async function loadData(showTip){
     const txt=decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))));
     DATA=JSON.parse(txt||'{"users":[]}');
     if(!Array.isArray(DATA.users)) DATA.users=[];
-    render();
+    render(); renderRequests();
     document.getElementById('syncTip').textContent='已同步 '+new Date().toLocaleTimeString('zh-CN');
   }catch(e){ toast('加载失败：'+e.message); document.getElementById('syncTip').textContent=''; }
 }
@@ -256,60 +255,65 @@ async function delUser(contact){
   catch(e){ DATA.users.splice(idx,0,rm); toast(e.message); }
 }
 
-/* ============ 待审核申请（ntfy 实时通道）============ */
-function ignoredKeys(){ try{ return JSON.parse(localStorage.getItem('lp_req_ignored')||'[]'); }catch(e){ return []; } }
-function addIgnored(k){ const a=ignoredKeys(); if(!a.includes(k)){ a.push(k); localStorage.setItem('lp_req_ignored', JSON.stringify(a.slice(-200))); } }
+/* ============ 待审核申请（持久化到 GitHub + ntfy 实时触发）============ */
+function ensureReq(){ if(!Array.isArray(DATA.requests)) DATA.requests=[]; return DATA.requests; }
 
 async function loadRequests(){
+  let dirty=false;
+  const reqs=ensureReq();
+  const users=DATA.users||[];
   try{
     const r=await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=12h&t=${Date.now()}`,{cache:'no-store'});
-    if(!r.ok) return;
-    const txt=await r.text();
-    const ig=ignoredKeys();
-    for(const line of txt.split('\n')){
-      if(!line.trim()) continue;
-      let d; try{ d=JSON.parse(line); }catch(e){ continue; }
-      if(d.event!=='message'||!d.message) continue;
-      let p; try{ p=JSON.parse(decodeURIComponent(escape(atob(d.message)))); }catch(e){ continue; }
-      if(!p||!p.c) continue;
-      const key=p.c+'|'+p.t;
-      if(reqSeen[key]||ig.includes(key)) continue;
-      reqSeen[key]=1;
-      reqList.push({contact:p.c, ts:p.t, key});
+    if(r.ok){
+      const txt=await r.text();
+      for(const line of txt.split('\n')){
+        if(!line.trim()) continue;
+        let d; try{ d=JSON.parse(line); }catch(e){ continue; }
+        if(d.event!=='message'||!d.message) continue;
+        let p; try{ p=JSON.parse(decodeURIComponent(escape(atob(d.message)))); }catch(e){ continue; }
+        if(!p||!p.c) continue;
+        const exists=reqs.some(x=>x.contact===p.c) || users.some(u=>u.contact===p.c);
+        if(!exists){ reqs.push({contact:p.c, ts:p.t, status:'pending'}); dirty=true; }
+      }
     }
-    // 去掉已在用户库里的
-    reqList=reqList.filter(x=>!(DATA.users||[]).some(u=>u.contact===x.contact));
-    renderRequests();
   }catch(e){}
+  if(dirty){ try{ await saveData(); }catch(e){} }
+  renderRequests();
 }
 
 function renderRequests(){
   const sec=document.getElementById('reqSection');
   const box=document.getElementById('reqList');
-  if(!reqList.length){ sec.style.display='none'; return; }
+  const pend=ensureReq().filter(x=>x.status==='pending').sort((a,b)=>b.ts-a.ts);
+  if(!pend.length){ sec.style.display='none'; return; }
   sec.style.display='block';
-  document.getElementById('reqCount').textContent='('+reqList.length+')';
-  box.innerHTML=reqList.map(x=>`
+  document.getElementById('reqCount').textContent='('+pend.length+')';
+  box.innerHTML=pend.map(x=>`
     <div class="user" style="border-color:#5a4a1e;background:#231d10;">
       <div class="user-top">
         <div><div class="uname">${esc(x.contact)}</div><div class="ucontact">申请时间：${fmt(new Date(x.ts).toISOString())}</div></div>
         <span class="badge" style="background:rgba(249,168,38,.18);color:var(--warn)">待审核</span>
       </div>
       <div class="actions">
-        <button class="btn btn-ok" onclick="approveReq('${esc(x.contact)}','${esc(x.key)}')">✅ 通过并开通</button>
-        <button class="btn btn-ghost" onclick="ignoreReq('${esc(x.key)}')">忽略</button>
+        <button class="btn btn-ok" onclick="approveReq('${esc(x.contact)}')">✅ 通过并开通</button>
+        <button class="btn btn-ghost" onclick="ignoreReq('${esc(x.contact)}')">忽略</button>
       </div>
     </div>`).join('');
 }
 
-async function approveReq(contact,key){
-  if((DATA.users||[]).some(u=>u.contact===contact)){ toast('该用户已存在'); ignoreReq(key); return; }
-  const u={contact, name:contact, amount:'19', note:'用户自主申请', status:'active', createdAt:new Date().toISOString()};
-  DATA.users.push(u);
-  try{ await saveData(); addIgnored(key); reqList=reqList.filter(x=>x.key!==key); renderRequests(); render(); toast('✅ 已开通 '+contact); loadData(false); }
+async function approveReq(contact){
+  const reqs=ensureReq();
+  if((DATA.users||[]).some(u=>u.contact===contact)){ toast('该用户已存在'); return; }
+  DATA.users.push({contact, name:contact, amount:'19', note:'用户自主申请', status:'active', createdAt:new Date().toISOString()});
+  const rq=reqs.find(x=>x.contact===contact); if(rq) rq.status='approved';
+  try{ await saveData(); renderRequests(); render(); toast('✅ 已开通 '+contact); }
   catch(e){ DATA.users.pop(); toast(e.message); }
 }
-function ignoreReq(key){ addIgnored(key); reqList=reqList.filter(x=>x.key!==key); renderRequests(); }
+async function ignoreReq(contact){
+  const rq=ensureReq().find(x=>x.contact===contact); if(!rq) return;
+  rq.status='ignored';
+  try{ await saveData(); renderRequests(); toast('已忽略'); }catch(e){ rq.status='pending'; toast(e.message); }
+}
 
 // 自动登录
 (function(){
@@ -317,8 +321,7 @@ function ignoreReq(key){ addIgnored(key); reqList=reqList.filter(x=>x.key!==key)
   if(tk){ TOKEN=tk; document.getElementById('loginView').style.display='none';
     document.getElementById('mainView').style.display='block';
     document.getElementById('fab').style.display='block';
-    loadData(true);
-    loadRequests();
+    loadData(true).then(()=>loadRequests());
     if(window.__reqTimer) clearInterval(window.__reqTimer);
     window.__reqTimer=setInterval(loadRequests, 15000);
   }
