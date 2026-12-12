@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T15:20:01.961Z",
+  "updatedAt": "2026-12-13T07:25:00.000Z",
   "users": [
     {
       "contact": "13587236619",
@@ -24,6 +24,11 @@
       "contact": "1234",
       "ts": 1797088685962,
       "status": "approved"
+    },
+    {
+      "contact": "罒圆圆子彡",
+      "ts": 1797117346227,
+      "status": "pending"
     }
   ]
 }
