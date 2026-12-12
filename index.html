@@ -346,6 +346,7 @@ let currentGrade = +(localStorage.getItem('lp_grade')||1);
 let isVip = false;                                  // 由服务端判定
 let vipContact = localStorage.getItem('lp_contact')||'';
 const VIP_DB_URL = "https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/users.json";
+const NTFY_TOPIC = "wanzhongxue-vip-k9x2m7q4";   // 申请通知通道（管理后台订阅）
 
 /* 获取用户数据：优先 GitHub API（实时），降级 jsDelivr（CDN） */
 async function fetchUsers(){
@@ -417,8 +418,21 @@ function activateVip(){
   localStorage.setItem('lp_contact', v);
   vipContact = v;
   closeVip();
-  alert('✅ 已提交！\n\n请确认你已完成微信支付（¥19）。\n管理员核对到账后会为你开通 VIP，通常几分钟内完成。\n\n开通后重新打开本页面即可生效。');
+  alert('✅ 申请已提交！\n\n请确认你已完成微信支付（¥19）。\n管理员核对到账后会为你开通，通常几分钟内完成。\n\n开通后重新打开本页面即可生效。');
+  submitVipRequest(v);
   loadVip();
+}
+
+/* 把申请实时推送到管理后台 */
+async function submitVipRequest(contact){
+  try{
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({c:contact, t:Date.now()}))));
+    await fetch("https://ntfy.sh/"+NTFY_TOPIC, {
+      method:'POST',
+      headers:{'Title':'VIP申请','Priority':'high','Tags':'moneybag','Content-Type':'text/plain'},
+      body: payload
+    });
+  }catch(e){ /* 推送失败不阻断用户 */ }
 }
 function openVipGame(){
   if(!isVip){ openVip(); return; }

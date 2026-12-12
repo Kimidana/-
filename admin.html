@@ -86,6 +86,14 @@
     <div class="stat"><b id="stFree" style="color:var(--muted)">0</b><span>普通</span></div>
   </div>
 
+  <div id="reqSection" style="display:none;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-size:13px;color:var(--warn);font-weight:700;">🔔 待审核申请 <span id="reqCount" style="font-size:12px;color:var(--muted);font-weight:400"></span></div>
+      <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px" onclick="loadRequests()">刷新</button>
+    </div>
+    <div id="reqList"></div>
+  </div>
+
   <div class="toolbar">
     <input class="search" id="search" placeholder="搜索昵称/手机号..." oninput="render()">
     <button class="btn btn-ghost" onclick="loadData(true)">刷新</button>
@@ -120,6 +128,8 @@ const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+FILE;
 const CDN="https://cdn.jsdelivr.net/gh/"+OWNER+"/"+REPO+"@"+BRANCH+"/"+FILE;
 const PURGE="https://purge.jsdelivr.net/gh/"+OWNER+"/"+REPO+"@"+BRANCH+"/"+FILE;
 const ADMIN_PWD="kimi2026";   // ← 管理密码，可自行修改
+const NTFY_TOPIC="wanzhongxue-vip-k9x2m7q4";   // 与用户端一致
+let reqSeen={}, reqList=[];
 
 let TOKEN="", SHA="", DATA={users:[]};
 
@@ -135,8 +145,12 @@ function doLogin(){
   document.getElementById('mainView').style.display='block';
   document.getElementById('fab').style.display='block';
   loadData(true);
+  loadRequests();
+  if(window.__reqTimer) clearInterval(window.__reqTimer);
+  window.__reqTimer=setInterval(loadRequests, 15000);
 }
 function logout(){
+  if(window.__reqTimer){ clearInterval(window.__reqTimer); window.__reqTimer=null; }
   localStorage.removeItem('lp_admin_tok'); TOKEN='';
   document.getElementById('mainView').style.display='none';
   document.getElementById('fab').style.display='none';
@@ -242,6 +256,61 @@ async function delUser(contact){
   catch(e){ DATA.users.splice(idx,0,rm); toast(e.message); }
 }
 
+/* ============ 待审核申请（ntfy 实时通道）============ */
+function ignoredKeys(){ try{ return JSON.parse(localStorage.getItem('lp_req_ignored')||'[]'); }catch(e){ return []; } }
+function addIgnored(k){ const a=ignoredKeys(); if(!a.includes(k)){ a.push(k); localStorage.setItem('lp_req_ignored', JSON.stringify(a.slice(-200))); } }
+
+async function loadRequests(){
+  try{
+    const r=await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=12h&t=${Date.now()}`,{cache:'no-store'});
+    if(!r.ok) return;
+    const txt=await r.text();
+    const ig=ignoredKeys();
+    for(const line of txt.split('\n')){
+      if(!line.trim()) continue;
+      let d; try{ d=JSON.parse(line); }catch(e){ continue; }
+      if(d.event!=='message'||!d.message) continue;
+      let p; try{ p=JSON.parse(decodeURIComponent(escape(atob(d.message)))); }catch(e){ continue; }
+      if(!p||!p.c) continue;
+      const key=p.c+'|'+p.t;
+      if(reqSeen[key]||ig.includes(key)) continue;
+      reqSeen[key]=1;
+      reqList.push({contact:p.c, ts:p.t, key});
+    }
+    // 去掉已在用户库里的
+    reqList=reqList.filter(x=>!(DATA.users||[]).some(u=>u.contact===x.contact));
+    renderRequests();
+  }catch(e){}
+}
+
+function renderRequests(){
+  const sec=document.getElementById('reqSection');
+  const box=document.getElementById('reqList');
+  if(!reqList.length){ sec.style.display='none'; return; }
+  sec.style.display='block';
+  document.getElementById('reqCount').textContent='('+reqList.length+')';
+  box.innerHTML=reqList.map(x=>`
+    <div class="user" style="border-color:#5a4a1e;background:#231d10;">
+      <div class="user-top">
+        <div><div class="uname">${esc(x.contact)}</div><div class="ucontact">申请时间：${fmt(new Date(x.ts).toISOString())}</div></div>
+        <span class="badge" style="background:rgba(249,168,38,.18);color:var(--warn)">待审核</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ok" onclick="approveReq('${esc(x.contact)}','${esc(x.key)}')">✅ 通过并开通</button>
+        <button class="btn btn-ghost" onclick="ignoreReq('${esc(x.key)}')">忽略</button>
+      </div>
+    </div>`).join('');
+}
+
+async function approveReq(contact,key){
+  if((DATA.users||[]).some(u=>u.contact===contact)){ toast('该用户已存在'); ignoreReq(key); return; }
+  const u={contact, name:contact, amount:'19', note:'用户自主申请', status:'active', createdAt:new Date().toISOString()};
+  DATA.users.push(u);
+  try{ await saveData(); addIgnored(key); reqList=reqList.filter(x=>x.key!==key); renderRequests(); render(); toast('✅ 已开通 '+contact); loadData(false); }
+  catch(e){ DATA.users.pop(); toast(e.message); }
+}
+function ignoreReq(key){ addIgnored(key); reqList=reqList.filter(x=>x.key!==key); renderRequests(); }
+
 // 自动登录
 (function(){
   const tk=localStorage.getItem('lp_admin_tok');
@@ -249,6 +318,9 @@ async function delUser(contact){
     document.getElementById('mainView').style.display='block';
     document.getElementById('fab').style.display='block';
     loadData(true);
+    loadRequests();
+    if(window.__reqTimer) clearInterval(window.__reqTimer);
+    window.__reqTimer=setInterval(loadRequests, 15000);
   }
 })();
 </script>
