@@ -278,9 +278,9 @@
 <div class="modal-overlay" id="vipModal" style="display:none;">
   <div class="modal-box" style="max-width:400px;">
     <h3 style="background:linear-gradient(90deg,#ffd700,#f9a826);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">👑 开通 VIP 会员</h3>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 14px;text-align:center;">解锁全部年级与专属词库，学习快人一步</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 14px;text-align:center;">年级全免费，解锁完整词库，学习快人一步</p>
     <ul class="vip-modal-list">
-      <li>✅ 解锁初中、高中全部内容（小学 1-6 年级免费）</li>
+      <li>✅ 解锁完整词库（免费每级仅 20 条，VIP 全解锁）</li>
       <li>✅ 专属「词库大师」古诗词 · 成语故事题库</li>
       <li>✅ 英语高频词扩展词库（120+ 词）</li>
       <li>✅ 游戏得分 1.5 倍加成</li>
@@ -340,9 +340,10 @@ function restart(){ openGame(currentGame); }
 function renderGame(html){ $('gameBody').innerHTML=html; }
 
 /* ================= 年级 & VIP 系统 ================= */
-const GRADES=[1,2,3,4,5,6,7,8];   // 7=初中 8=高中
-function gradeName(g){ return g>=7 ? (g===7?'初中':'高中') : g+'年级'; }
-const FREE_GRADES=[1,2,3,4,5,6];    // 小学 1-6 年级免费，初中/高中需 VIP
+const GRADES=[1,2,3,4,5,6,7,8,9,10,11,12];   // 1-6小学 7-9初中 10-12高中
+const GRADE_NAMES={7:'初一',8:'初二',9:'初三',10:'高一',11:'高二',12:'高三'};
+function gradeName(g){ return GRADE_NAMES[g] || (g+'年级'); }
+const FREE_GRADES=[1,2,3,4,5,6,7,8,9,10,11,12];   // 所有年级免费，词库限量
 let currentGrade = +(localStorage.getItem('lp_grade')||1);
 let isVip = false;                                  // 由服务端判定
 let vipContact = localStorage.getItem('lp_contact')||'';
@@ -520,10 +521,12 @@ async function loadWordBank(){
     if(r.ok){ const d=await r.json(); if(d&&d.idioms) CLOUD=d; }
   }catch(e){}
 }
-/* 按年级取词库：云端优先，内置兜底 */
-function idiomsPool(){ const c=(CLOUD.idioms||{})[String(currentGrade)]; return (c&&c.length)?c:(IDIOMS_BY_GRADE[currentGrade]||IDIOMS_BY_GRADE[1]); }
-function wordsPool(){ const c=(CLOUD.words||{})[String(currentGrade)]; return (c&&c.length)?c:(WORDS_BY_GRADE[currentGrade]||WORDS_BY_GRADE[1]); }
-function quizPool(){ const c=(CLOUD.quiz||{})[String(currentGrade)]; return (c&&c.length)?c:(QUIZ_BY_GRADE[currentGrade]||QUIZ_BY_GRADE[1]); }
+/* 按年级取词库：云端优先，内置兜底；非 VIP 每级仅开放 20 条 */
+const FREE_LIMIT=20;
+function capPool(arr){ return (isVip||!Array.isArray(arr)) ? arr : arr.slice(0,FREE_LIMIT); }
+function idiomsPool(){ const c=(CLOUD.idioms||{})[String(currentGrade)]; return capPool((c&&c.length)?c:(IDIOMS_BY_GRADE[currentGrade]||IDIOMS_BY_GRADE[1])); }
+function wordsPool(){ const c=(CLOUD.words||{})[String(currentGrade)]; return capPool((c&&c.length)?c:(WORDS_BY_GRADE[currentGrade]||WORDS_BY_GRADE[1])); }
+function quizPool(){ const c=(CLOUD.quiz||{})[String(currentGrade)]; return capPool((c&&c.length)?c:(QUIZ_BY_GRADE[currentGrade]||QUIZ_BY_GRADE[1])); }
 function poemsPool(){ return (CLOUD.poems&&CLOUD.poems.length)?CLOUD.poems:VIP_POEMS; }
 
 /* ================= 口算大挑战 ================= */
