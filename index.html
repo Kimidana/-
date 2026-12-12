@@ -510,11 +510,16 @@ const VIP_POEMS=[
 /* ================= 云词库 ================= */
 let CLOUD={idioms:{},words:{},quiz:{},poems:[]};
 const WB_CDN="https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/wordbank.json";
+const WB_RAW="https://raw.githubusercontent.com/Kimidana/-/main/data/wordbank.json";
 const WB_API="https://api.github.com/repos/Kimidana/-/contents/data/wordbank.json";
 async function loadWordBank(){
   try{
     const r=await fetch(WB_CDN+"?t="+Date.now(),{cache:'no-store'});
-    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&Object.keys(d.idioms).length){ CLOUD=d; return; } }
+    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
+  }catch(e){}
+  try{
+    const r=await fetch(WB_RAW+"?t="+Date.now(),{cache:'no-store'});
+    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
   }catch(e){}
   try{
     const r=await fetch(WB_API+"?t="+Date.now(),{headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'});
