@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T15:05:46.799Z",
+  "updatedAt": "2026-12-12T15:20:01.961Z",
   "users": [
     {
       "contact": "13587236619",
@@ -9,13 +9,21 @@
       "note": "",
       "status": "active",
       "createdAt": "2026-12-12T15:05:46.798Z"
+    },
+    {
+      "contact": "1234",
+      "name": "1234",
+      "amount": "19",
+      "note": "用户自主申请",
+      "status": "active",
+      "createdAt": "2026-12-12T15:20:01.961Z"
     }
   ],
   "requests": [
     {
       "contact": "1234",
       "ts": 1797088685962,
-      "status": "pending"
+      "status": "approved"
     }
   ]
 }
