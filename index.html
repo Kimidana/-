@@ -346,7 +346,8 @@ let currentGrade = +(localStorage.getItem('lp_grade')||1);
 let isVip = false;                                  // 由服务端判定
 let vipContact = localStorage.getItem('lp_contact')||'';
 const VIP_DB_URL = "https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/users.json";
-const NTFY_TOPIC = "wanzhongxue-vip-k9x2m7q4";   // 申请通知通道（管理后台订阅）
+const NTFY_TOPIC = "wanzhongxue-vip-k9x2m7q4";   // 兜底通道（管理后台订阅）
+const PUSHPLUS_TOKEN = "e675787b3d104b599463ace587462cfa";   // 国内通道：PushPlus 微信推送
 
 /* 获取用户数据：优先 GitHub API（实时），降级 jsDelivr（CDN） */
 async function fetchUsers(){
@@ -423,8 +424,22 @@ function activateVip(){
   loadVip();
 }
 
-/* 把申请实时推送到管理后台 */
+/* 把申请推送到管理员：国内 PushPlus 微信通知 + ntfy 兜底 */
 async function submitVipRequest(contact){
+  const safe=String(contact).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  const t=new Date().toLocaleString('zh-CN',{hour12:false});
+  try{
+    await fetch("https://www.pushplus.plus/send",{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        token:PUSHPLUS_TOKEN,
+        title:"\u{1F389} 新VIP申请",
+        template:"html",
+        content:"<b>新 VIP 申请</b><br>\u8054\u7cfb\u4eba\uff1a"+safe+"<br>\u65f6\u95f4\uff1a"+t+"<br>\u91d1\u989d\uff1a19 \u5143\uff08\u6c38\u4e45\uff09<br><br>\u8bf7\u6838\u5bf9\u5fae\u4fe1\u5230\u8d26\u540e\uff0c\u5728\u540e\u53f0\u5f00\u901a\u3002"
+      })
+    });
+  }catch(e){ /* 国内通道失败不影响提交 */ }
   try{
     const payload = btoa(unescape(encodeURIComponent(JSON.stringify({c:contact, t:Date.now()}))));
     await fetch("https://ntfy.sh/"+NTFY_TOPIC, {
@@ -432,7 +447,7 @@ async function submitVipRequest(contact){
       headers:{'Title':'VIP-Request','Priority':'high','Tags':'moneybag','Content-Type':'text/plain'},
       body: payload
     });
-  }catch(e){ /* 推送失败不阻断用户 */ }
+  }catch(e){ /* 兜底通道失败不阻断用户 */ }
 }
 function openVipGame(){
   if(!isVip){ openVip(); return; }
