@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:19:37.823Z",
+  "updatedAt": "2026-12-12T23:20:26.183Z",
   "users": [
     {
       "contact": "13587236619",
@@ -9,14 +9,6 @@
       "note": "",
       "status": "active",
       "createdAt": "2026-12-12T15:05:46.798Z"
-    },
-    {
-      "contact": "1234",
-      "name": "1234",
-      "amount": "19",
-      "note": "用户自主申请",
-      "status": "active",
-      "createdAt": "2026-12-12T15:20:01.961Z"
     },
     {
       "contact": "罒圆圆子彡",
