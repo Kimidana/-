@@ -280,7 +280,7 @@
     <h3 style="background:linear-gradient(90deg,#ffd700,#f9a826);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">👑 开通 VIP 会员</h3>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 14px;text-align:center;">解锁全部年级与专属词库，学习快人一步</p>
     <ul class="vip-modal-list">
-      <li>✅ 解锁全部年级（小学 1-6 年级 + 初中 + 高中）</li>
+      <li>✅ 解锁初中、高中全部内容（小学 1-6 年级免费）</li>
       <li>✅ 专属「词库大师」古诗词 · 成语故事题库</li>
       <li>✅ 英语高频词扩展词库（120+ 词）</li>
       <li>✅ 游戏得分 1.5 倍加成</li>
@@ -342,7 +342,7 @@ function renderGame(html){ $('gameBody').innerHTML=html; }
 /* ================= 年级 & VIP 系统 ================= */
 const GRADES=[1,2,3,4,5,6,7,8];   // 7=初中 8=高中
 function gradeName(g){ return g>=7 ? (g===7?'初中':'高中') : g+'年级'; }
-const FREE_GRADES=[1,2,3];          // 免费可用年级
+const FREE_GRADES=[1,2,3,4,5,6];    // 小学 1-6 年级免费，初中/高中需 VIP
 let currentGrade = +(localStorage.getItem('lp_grade')||1);
 let isVip = false;                                  // 由服务端判定
 let vipContact = localStorage.getItem('lp_contact')||'';
