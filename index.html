@@ -347,13 +347,23 @@ let isVip = false;                                  // 由服务端判定
 let vipContact = localStorage.getItem('lp_contact')||'';
 const VIP_DB_URL = "https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/users.json";
 
+/* 获取用户数据：优先 GitHub API（实时），降级 jsDelivr（CDN） */
+async function fetchUsers(){
+  try{
+    const r = await fetch("https://api.github.com/repos/Kimidana/-/contents/data/users.json?t="+Date.now(),
+      {headers:{'Accept':'application/vnd.github.raw'}, cache:'no-store'});
+    if(r.ok){ return await r.json(); }
+  }catch(e){}
+  const r = await fetch(VIP_DB_URL+"?t="+Date.now(), {cache:'no-store'});
+  return await r.json();
+}
+
 /* 从服务端加载 VIP 状态 */
 async function loadVip(){
   vipContact = localStorage.getItem('lp_contact')||'';
   if(!vipContact){ isVip=false; renderVipState(); renderGradeBar(); return; }
   try{
-    const r = await fetch(VIP_DB_URL+"?t="+Date.now(), {cache:'no-store'});
-    const d = await r.json();
+    const d = await fetchUsers();
     const u = (d.users||[]).find(x=>x.contact===vipContact);
     if(u && u.status==='active'){ isVip=true; }
     else if(u && u.status==='banned'){ isVip=false; if(window.__vipBannedAlerted!==vipContact){ window.__vipBannedAlerted=vipContact; alert('⛔ 你的账号已被停用，如有疑问请联系管理员'); } }
