@@ -280,7 +280,7 @@
     <h3 style="background:linear-gradient(90deg,#ffd700,#f9a826);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">👑 开通 VIP 会员</h3>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 14px;text-align:center;">解锁全部年级与专属词库，学习快人一步</p>
     <ul class="vip-modal-list">
-      <li>✅ 解锁全部 6 个年级（含 5-6 年级高难内容）</li>
+      <li>✅ 解锁全部年级（小学 1-6 年级 + 高中）</li>
       <li>✅ 专属「词库大师」古诗词 · 成语故事题库</li>
       <li>✅ 英语高频词扩展词库（120+ 词）</li>
       <li>✅ 游戏得分 1.5 倍加成</li>
@@ -340,7 +340,8 @@ function restart(){ openGame(currentGame); }
 function renderGame(html){ $('gameBody').innerHTML=html; }
 
 /* ================= 年级 & VIP 系统 ================= */
-const GRADES=[1,2,3,4,5,6];
+const GRADES=[1,2,3,4,5,6,7];   // 7 = 高中
+function gradeName(g){ return g>=7 ? '高中' : g+'年级'; }
 const FREE_GRADES=[1,2,3];          // 免费可用年级
 let currentGrade = +(localStorage.getItem('lp_grade')||1);
 let isVip = false;                                  // 由服务端判定
@@ -379,7 +380,7 @@ function renderGradeBar(){
   box.innerHTML = GRADES.map(g=>{
     const locked = !isVip && !FREE_GRADES.includes(g);
     const cls = 'grade-btn' + (g===currentGrade?' active':'') + (locked?' locked':'');
-    return `<button class="${cls}" onclick="selectGrade(${g})">${g}年级</button>`;
+    return `<button class="${cls}" onclick="selectGrade(${g})">${gradeName(g)}</button>`;
   }).join('');
 }
 
@@ -461,7 +462,8 @@ const IDIOMS_BY_GRADE={
   3:[['杯弓蛇_','影'],['闻_起舞','鸡'],['滥竽充_','数'],['纸上谈_','兵'],['胸有成_','竹'],['望梅止_','渴'],['破釜沉_','舟'],['卧薪尝_','胆'],['完璧归_','赵'],['负荆请_','罪']],
   4:[['程门立_','雪'],['三顾茅_','庐'],['草木皆_','兵'],['声东击_','西'],['势如破_','竹'],['一鼓作_','气'],['四面楚_','歌'],['背水一_','战'],['指鹿为_','马'],['图穷匕_','见']],
   5:[['守口如_','瓶'],['妙笔生_','花'],['行云流_','水'],['曲高和_','寡'],['阳春白_','雪'],['一诺千_','金'],['厚积薄_','发'],['深谋远_','虑'],['高瞻远_','瞩'],['集思广_','益']],
-  6:[['鞭辟入_','里'],['不落窠_','臼'],['沧海桑_','田'],['大巧若_','拙'],['防微杜_','渐'],['功亏一_','篑'],['讳莫如_','深'],['胶柱鼓_','瑟'],['举一反_','三'],['明察秋_','毫']]
+  6:[['鞭辟入_','里'],['不落窠_','臼'],['沧海桑_','田'],['大巧若_','拙'],['防微杜_','渐'],['功亏一_','篑'],['讳莫如_','深'],['胶柱鼓_','瑟'],['举一反_','三'],['明察秋_','毫']],
+  7:[['高屋建_','瓴'],['罄竹难_','书'],['越俎代_','庖'],['相得益_','彰'],['络绎不_','绝'],['振聋发_','聩'],['鳞次栉_','比'],['虚与委_','蛇'],['拾人牙_','慧'],['望其项_','背']]
 };
 
 const WORDS_BY_GRADE={
@@ -470,7 +472,8 @@ const WORDS_BY_GRADE={
   3:[['rabbit','兔子'],['monkey','猴子'],['orange','橙子'],['purple','紫色'],['flower','花'],['river','河流'],['school','学校'],['teacher','老师'],['friend','朋友'],['happy','开心']],
   4:[['elephant','大象'],['giraffe','长颈鹿'],['bicycle','自行车'],['mountain','山'],['weather','天气'],['holiday','假日'],['library','图书馆'],['hospital','医院'],['birthday','生日'],['weekend','周末']],
   5:[['dinosaur','恐龙'],['museum','博物馆'],['festival','节日'],['exercise','锻炼'],['knowledge','知识'],['environment','环境'],['competition','比赛'],['invention','发明'],['adventure','冒险'],['volunteer','志愿者']],
-  6:[['opportunity','机会'],['achievement','成就'],['generation','一代人'],['responsibility','责任'],['technology','科技'],['imagination','想象力'],['communicate','交流'],['appreciate','欣赏'],['determine','决定'],['extraordinary','非凡的']]
+  6:[['opportunity','机会'],['achievement','成就'],['generation','一代人'],['responsibility','责任'],['technology','科技'],['imagination','想象力'],['communicate','交流'],['appreciate','欣赏'],['determine','决定'],['extraordinary','非凡的']],
+  7:[['ambiguous','模棱两可的'],['inevitable','不可避免的'],['hypothesis','假设'],['phenomenon','现象'],['contradict','反驳'],['sophisticated','复杂精密的'],['deteriorate','恶化'],['substantial','大量的'],['comprehensive','全面的'],['prevalent','普遍的']]
 };
 
 const QUIZ_BY_GRADE={
@@ -479,7 +482,8 @@ const QUIZ_BY_GRADE={
   3:[{q:'太阳系最大的行星是？',o:['地球','木星','火星'],a:1},{q:'中国的首都是哪里？',o:['上海','北京','深圳'],a:1},{q:'企鹅主要生活在哪个半球？',o:['北半球','南半球','赤道'],a:1},{q:'水在标准大气压下的沸点是？',o:['80℃','90℃','100℃'],a:2},{q:'世界上最高的山峰是？',o:['阿尔卑斯山','珠穆朗玛峰','富士山'],a:1},{q:'电灯是谁发明的？',o:['爱因斯坦','爱迪生','牛顿'],a:1},{q:'植物靠什么进行光合作用？',o:['阳光','月光','灯光'],a:0},{q:'中国的母亲河是？',o:['长江','黄河','珠江'],a:1}],
   4:[{q:'下列哪个是哺乳动物？',o:['鳄鱼','鲨鱼','海豚'],a:2},{q:'《西游记》中唐僧的坐骑是？',o:['白龙马','赤兔马','的卢马'],a:0},{q:'光在真空中的速度约为？',o:['3×10⁶ m/s','3×10⁷ m/s','3×10⁸ m/s'],a:2},{q:'地球自转一周需要多长时间？',o:['一天','一个月','一年'],a:0},{q:'下列哪个是可再生能源？',o:['煤碳','太阳能','石油'],a:1},{q:'人体最大的器官是？',o:['心脏','皮肤','大脑'],a:1},{q:'中国四大发明不包括？',o:['造纸术','指南针','望远镜'],a:2},{q:'水的化学式是？',o:['CO₂','H₂O','O₂'],a:1}],
   5:[{q:'光合作用主要在细胞的哪个部位进行？',o:['叶绿体','细胞核','线粒体'],a:0},{q:'中国历史上第一个统一的封建王朝是？',o:['秦朝','汉朝','唐朝'],a:0},{q:'声音在下列哪种介质中传播最快？',o:['空气','水','钢铁'],a:2},{q:'圆周率 π 约等于？',o:['2.14','3.14','4.14'],a:1},{q:'下列哪项不属于牛顿三大定律？',o:['惯性定律','万有引力定律','作用与反作用'],a:1},{q:'世界上最长的河流是？',o:['尼罗河','长江','亚马逊河'],a:0},{q:'《岳阳楼记》的作者是？',o:['范仲淹','苏轼','欧阳修'],a:0},{q:'地球大气层中最多的气体是？',o:['氧气','氮气','二氧化碳'],a:1}],
-  6:[{q:'DNA 的双螺旋结构由谁发现？',o:['沃森和克里克','爱因斯坦','达尔文'],a:0},{q:'中国古代"科举制度"始于哪个朝代？',o:['隋朝','汉朝','明朝'],a:0},{q:'下列哪个不是质数？',o:['2','3','9'],a:2},{q:'相对论是谁提出的？',o:['牛顿','爱因斯坦','伽利略'],a:1},{q:'《红楼梦》的作者是？',o:['罗贯中','施耐庵','曹雪芹'],a:2},{q:'太阳系中体积最小的行星是？',o:['水星','火星','地球'],a:0},{q:'酸碱中和反应的产物通常是？',o:['盐和水','氧气','氢气'],a:0},{q:'第一次世界大战爆发于哪一年？',o:['1914年','1918年','1939年'],a:0}]
+  6:[{q:'DNA 的双螺旋结构由谁发现？',o:['沃森和克里克','爱因斯坦','达尔文'],a:0},{q:'中国古代"科举制度"始于哪个朝代？',o:['隋朝','汉朝','明朝'],a:0},{q:'下列哪个不是质数？',o:['2','3','9'],a:2},{q:'相对论是谁提出的？',o:['牛顿','爱因斯坦','伽利略'],a:1},{q:'《红楼梦》的作者是？',o:['罗贯中','施耐庵','曹雪芹'],a:2},{q:'太阳系中体积最小的行星是？',o:['水星','火星','地球'],a:0},{q:'酸碱中和反应的产物通常是？',o:['盐和水','氧气','氢气'],a:0},{q:'第一次世界大战爆发于哪一年？',o:['1914年','1918年','1939年'],a:0}],
+  7:[{q:'元素周期表中原子序数为1的元素是？',o:['氦','氢','锂'],a:1},{q:'牛顿第二定律 F=ma 中 a 表示？',o:['加速度','面积','动量'],a:0},{q:'细胞中进行有氧呼吸的主要场所是？',o:['叶绿体','线粒体','细胞核'],a:1},{q:'“熵增定律”属于哪个学科？',o:['热力学','光学','力学'],a:0},{q:'中国第一部诗歌总集是？',o:['《楚辞》','《诗经》','《乐府》'],a:1},{q:'光合作用释放的氧气来自？',o:['二氧化碳','水','葡萄糖'],a:1},{q:'函数 y=x² 的导数是？',o:['x','2x','x³'],a:1},{q:'二战后成立的国际组织是？',o:['国际联盟','联合国','北约'],a:1}]
 };
 
 /* VIP 专属词库：古诗词接句 */
@@ -491,7 +495,12 @@ const VIP_POEMS=[
   ['停车坐爱枫林晚','霜叶红于二月花'],['山重水复疑无路','柳暗花明又一村'],
   ['莫愁前路无知己','天下谁人不识君'],['粉骨碎身浑不怕','要留清白在人间'],
   ['会当凌绝顶','一览众山小'],['采菊东篱下','悠然见南山'],['大漠孤烟直','长河落日圆'],
-  ['落红不是无情物','化作春泥更护花'],['春江潮水连海平','海上明月共潮生']
+  ['落红不是无情物','化作春泥更护花'],['春江潮水连海平','海上明月共潮生'],
+  ['落霞与孤鹜齐飞','秋水共长天一色'],['先天下之忧而忧','后天下之乐而乐'],
+  ['长风破浪会有时','直挂云帆济沧海'],['沉舟侧畔千帆过','病树前头万木春'],
+  ['山不在高，有仙则名','水不在深，有龙则灵'],['穷且益坚','不坠青云之志'],
+  ['路漫漫其修远兮','吾将上下而求索'],['天生我材必有用','千金散尽还复来'],
+  ['大鹏一日同风起','扶摇直上九万里'],['醉卧沙场君莫笑','古来征战几人回']
 ];
 
 /* 按年级取词库 */
@@ -533,12 +542,19 @@ function mathStart(){
       const t=rand(2);
       if(t===0){ const a=(rand(90)+10)/10, b=(rand(90)+10)/10; q=`${a} + ${b}`; a_=+(a+b).toFixed(1); }
       else { const a=(rand(50)+10)/10, b=rand(9)+1; q=`${a} × ${b}`; a_=+(a*b).toFixed(1); }
-    } else {
+    } else if(g===6){
       // 6年级：混合运算
       const t=rand(3);
       if(t===0){ const a=rand(20)+5,b=rand(15)+2; q=`${a} × ${b}`; a_=a*b; }
       else if(t===1){ const d=rand(8)+2, m=(rand(12)+1)*d; q=`${m} ÷ ${d}`; a_=m/d; }
       else { const a=(rand(60)+10)/10, b=(rand(60)+10)/10; q=`${a} + ${b}`; a_=+(a+b).toFixed(1); }
+    } else {
+      // 高中：幂运算、开方、百分比、一元一次方程
+      const t=rand(4);
+      if(t===0){ const a=rand(3)+2,b=rand(3)+2; q=`${a} 的 ${b} 次方`; a_=Math.pow(a,b); }
+      else if(t===1){ const n=rand(12)+3; q=`√${n*n}`; a_=n; }
+      else if(t===2){ const p=[10,20,25,40,50,75][rand(6)], v=(rand(8)+2)*100; q=`${v} 的 ${p}%`; a_=v*p/100; }
+      else { const x=rand(9)+1, k=rand(5)+2, b=rand(20)+1; q=`${k}x + ${b} = ${k*x+b}，x = ?`; a_=x; }
     }
     mathQs.push({q,ans:a_});
   }
@@ -571,7 +587,7 @@ function cnDraw(){
   while(pick.length<3){ const c=String.fromCharCode(0x4e00+rand(2000)); if(c!==a&&!pick.includes(c)) pick.push(c); }
   const opts=shuffle([a,...pick]);
   const pool=opts.map((o,idx)=>`<button class="opt" onclick="checkCn(${idx},'${a}')" data-v="${idx}">${o}</button>`).join('');
-  renderGame(`<div class="question"><p style="color:var(--muted)">${currentGrade}年级 · 第 ${cnI+1} / ${cnQs.length} 题 · 选择恰当的字</p><p style="font-size:40px;font-weight:800;margin:14px 0;letter-spacing:6px">${q}</p></div>
+  renderGame(`<div class="question"><p style="color:var(--muted)">${gradeName(currentGrade)} · 第 ${cnI+1} / ${cnQs.length} 题 · 选择恰当的字</p><p style="font-size:40px;font-weight:800;margin:14px 0;letter-spacing:6px">${q}</p></div>
     <div class="options">${pool}</div><div class="feedback" id="fb"></div>`);
 }
 window.checkCn=function(idx,a){
@@ -590,7 +606,7 @@ function enDraw(){
   const wrongs=[...new Set(all.map(w=>w[1]).filter(x=>x!==zh))];
   const opts=shuffle([zh,...shuffle(wrongs).slice(0,3)]);
   const pool=opts.map((o,idx)=>`<button class="opt" onclick="checkEn(${idx},'${zh}')" data-v="${idx}">${o}</button>`).join('');
-  renderGame(`<div class="question"><p style="color:var(--muted)">${currentGrade}年级 · 第 ${enI+1} / ${enQ.length} 题 · 选择正确中文</p><p class="typing-word" style="font-size:44px;letter-spacing:4px">${en}</p></div>
+  renderGame(`<div class="question"><p style="color:var(--muted)">${gradeName(currentGrade)} · 第 ${enI+1} / ${enQ.length} 题 · 选择正确中文</p><p class="typing-word" style="font-size:44px;letter-spacing:4px">${en}</p></div>
     <div class="options">${pool}</div><div class="feedback" id="fb"></div>`);
 }
 window.checkEn=function(idx,zh){
@@ -606,7 +622,7 @@ function quizDraw(){
   if(quizI>=quizQs.length) return endGame('🌍 百科全能王！');
   const it=quizQs[quizI];
   const pool=it.o.map((o,idx)=>`<button class="opt" onclick="checkQuiz(${idx},${it.a})">${o}</button>`).join('');
-  renderGame(`<div class="question"><p style="color:var(--muted)">${currentGrade}年级 · 第 ${quizI+1} / ${quizQs.length} 题</p><p style="font-size:30px;font-weight:700;margin:16px 0">${it.q}</p></div>
+  renderGame(`<div class="question"><p style="color:var(--muted)">${gradeName(currentGrade)} · 第 ${quizI+1} / ${quizQs.length} 题</p><p style="font-size:30px;font-weight:700;margin:16px 0">${it.q}</p></div>
     <div class="options">${pool}</div><div class="feedback" id="fb"></div>`);
 }
 window.checkQuiz=function(idx,a){
