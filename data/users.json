@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T00:05:46.804Z",
+  "updatedAt": "2026-12-13T00:14:20.026Z",
   "users": [
     {
       "contact": "13587236619",
@@ -19,6 +19,15 @@
       "status": "active",
       "createdAt": "2026-12-12T23:19:37.823Z",
       "level": "premium"
+    },
+    {
+      "contact": "测试用户",
+      "name": "测试用户",
+      "amount": "19",
+      "note": "",
+      "status": "active",
+      "level": "basic",
+      "createdAt": "2026-12-13T00:14:20.026Z"
     }
   ],
   "requests": [
