@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:22:36.800Z",
+  "updatedAt": "2026-12-13T04:46:51.146Z",
   "users": [
     {
       "contact": "13587236619",
@@ -37,6 +37,15 @@
       "status": "active",
       "level": "premium",
       "createdAt": "2026-12-13T00:18:55.753Z"
+    },
+    {
+      "contact": "测试卡密用户",
+      "name": "测试卡密用户",
+      "amount": "39",
+      "note": "卡密激活",
+      "status": "active",
+      "level": "premium",
+      "createdAt": "2026-12-13T04:46:51.146Z"
     }
   ],
   "requests": [
