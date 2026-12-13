@@ -111,6 +111,7 @@
     <h3>➕ 添加 / 开通 VIP</h3>
     <div class="field"><label>用户标识（手机号或昵称，必须和用户在网站上填的一致）</label><input id="fContact" placeholder="如 13800001111 或 小明"></div>
     <div class="field"><label>昵称（备注用，可空）</label><input id="fName" placeholder="小明"></div>
+    <div class="field"><label>会员等级</label><select id="fLevel" onchange="document.getElementById('fAmount').value=(this.value==='premium'?'39':'19')" style="width:100%;background:#171a20;border:1px solid #2a2f3a;border-radius:10px;padding:10px 12px;color:#e8eaf0;font-size:14px;"><option value="basic">普通 VIP · 每级 50 条 · ¥19</option><option value="premium">高级 VIP · 每级 100 条 · ¥39</option></select></div>
     <div class="field"><label>付款金额（元）</label><input id="fAmount" type="number" value="19"></div>
     <div class="field"><label>备注（如：12-12 微信到账）</label><input id="fNote" placeholder="微信到账19元"></div>
     <div class="modal-btns">
@@ -201,10 +202,12 @@ function render(){
   box.innerHTML=shown.map(u=>{
     const cls=u.status==='banned'?'user banned':'user';
     const badge=u.status==='banned'?'<span class="badge b-banned">已封禁</span>'
-              :u.status==='active'?'<span class="badge b-vip">VIP中</span>'
+              :u.status==='active'?'<span class="badge b-vip">'+(u.level==='premium'?'高级VIP':'普通VIP')+'</span>'
               :'<span class="badge b-free">普通</span>';
     const acts=[];
-    if(u.status!=='active') acts.push(`<button class="btn btn-ok" onclick="setStatus('${esc(u.contact)}','active')">开通VIP</button>`);
+    if(u.status!=='active') acts.push(`<button class="btn btn-ok" onclick="setStatus('${esc(u.contact)}','active','basic')">开通普通VIP</button>`);
+    if(u.status!=='active') acts.push(`<button class="btn btn-ok" onclick="setStatus('${esc(u.contact)}','active','premium')">开通高级VIP</button>`);
+    if(u.status==='active'&&u.level!=='premium') acts.push(`<button class="btn btn-ok" onclick="setStatus('${esc(u.contact)}','active','premium')">升级高级</button>`);
     if(u.status!=='banned') acts.push(`<button class="btn btn-bad" onclick="setStatus('${esc(u.contact)}','banned')">封禁</button>`);
     acts.push(`<button class="btn btn-ghost" onclick="delUser('${esc(u.contact)}')">删除</button>`);
     return `<div class="${cls}">
@@ -232,20 +235,22 @@ async function submitAdd(){
     amount:document.getElementById('fAmount').value||'19',
     note:document.getElementById('fNote').value.trim()||'',
     status:'active',
+    level:(document.getElementById('fLevel').value||'basic'),
     createdAt:new Date().toISOString()
   };
   DATA.users.push(u);
   try{ await saveData(); closeAdd(); clearAddForm(); render(); toast('✅ 已开通 VIP'); loadData(false); }
   catch(e){ DATA.users.pop(); toast(e.message); }
 }
-function clearAddForm(){['fContact','fName','fNote'].forEach(id=>document.getElementById(id).value='');document.getElementById('fAmount').value='19';}
+function clearAddForm(){['fContact','fName','fNote'].forEach(id=>document.getElementById(id).value='');document.getElementById('fAmount').value='19';var lv=document.getElementById('fLevel');if(lv)lv.value='basic';}
 
-async function setStatus(contact,status){
+async function setStatus(contact,status,level){
   const u=(DATA.users||[]).find(x=>x.contact===contact); if(!u)return;
   if(status==='banned'&&!confirm('确定封禁「'+contact+'」？该用户将立即无法使用 VIP。'))return;
-  const old=u.status; u.status=status;
-  try{ await saveData(); render(); toast(status==='active'?'✅ 已开通':'⛔ 已封禁'); loadData(false); }
-  catch(e){ u.status=old; toast(e.message); }
+  const old=u.status, oldLevel=u.level; u.status=status;
+  if(status==='active'&&level) u.level=level;
+  try{ await saveData(); render(); toast(status==='active'?('✅ 已开通'+(level==='premium'?'高级':level==='basic'?'普通':'')+'VIP'):'⛔ 已封禁'); loadData(false); }
+  catch(e){ u.status=old; u.level=oldLevel; toast(e.message); }
 }
 async function delUser(contact){
   if(!confirm('删除用户「'+contact+'」？'))return;
@@ -263,7 +268,7 @@ async function loadRequests(){
   const reqs=ensureReq();
   const users=DATA.users||[];
   try{
-    const r=await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=12h&t=${Date.now()}`,{cache:'no-store'});
+    const r=await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=all&t=${Date.now()}`,{cache:'no-store'});
     if(r.ok){
       const txt=await r.text();
       for(const line of txt.split('\n')){
@@ -291,20 +296,31 @@ function renderRequests(){
   box.innerHTML=pend.map(x=>`
     <div class="user" style="border-color:#5a4a1e;background:#231d10;">
       <div class="user-top">
-        <div><div class="uname">${esc(x.contact)}</div><div class="ucontact">申请时间：${fmt(new Date(x.ts).toISOString())}</div></div>
+        <div><div class="uname">${esc(x.contact)}</div><div class="ucontact">${x.p==='upgrade'?'⬆️ 升级高级 ¥20':x.p==='premium'?'高级VIP ¥39':'普通VIP ¥19'} · 申请时间：${fmt(new Date(x.ts).toISOString())}</div></div>
         <span class="badge" style="background:rgba(249,168,38,.18);color:var(--warn)">待审核</span>
       </div>
       <div class="actions">
-        <button class="btn btn-ok" onclick="approveReq('${esc(x.contact)}')">✅ 通过并开通</button>
+        <button class="btn btn-ok" onclick="approveReq('${esc(x.contact)}','${(x.p==='premium'||x.p==='upgrade')?'premium':'basic'}')">✅ ${x.p==='upgrade'?'升级为高级(补¥20)':x.p==='premium'?'通过并开通(高级)':'通过并开通(普通)'}</button>
         <button class="btn btn-ghost" onclick="ignoreReq('${esc(x.contact)}')">忽略</button>
       </div>
     </div>`).join('');
 }
 
-async function approveReq(contact){
+async function approveReq(contact, level){
   const reqs=ensureReq();
-  if((DATA.users||[]).some(u=>u.contact===contact)){ toast('该用户已存在'); return; }
-  DATA.users.push({contact, name:contact, amount:'19', note:'用户自主申请', status:'active', createdAt:new Date().toISOString()});
+  level = level || 'basic';
+  const ex=(DATA.users||[]).find(u=>u.contact===contact);
+  if(ex){
+    if(level!=='premium'){ toast('该用户已是会员，无需重复开通'); return; }
+    if(ex.level==='premium'){ toast('该用户已是高级会员'); return; }
+    const oldLevel=ex.level, oldAmount=ex.amount, oldNote=ex.note;
+    ex.level='premium'; ex.amount='39'; ex.note=(ex.note?ex.note+' · ':'')+'升级高级';
+    const rq0=reqs.find(x=>x.contact===contact); if(rq0) rq0.status='approved';
+    try{ await saveData(); renderRequests(); render(); toast('✅ 已升级高级 '+contact); }
+    catch(e){ ex.level=oldLevel; ex.amount=oldAmount; ex.note=oldNote; toast(e.message); }
+    return;
+  }
+  DATA.users.push({contact, name:contact, amount:(level==='premium'?'39':'19'), note:'用户自主申请·'+(level==='premium'?'高级':'普通'), status:'active', level:level, createdAt:new Date().toISOString()});
   const rq=reqs.find(x=>x.contact===contact); if(rq) rq.status='approved';
   try{ await saveData(); renderRequests(); render(); toast('✅ 已开通 '+contact); }
   catch(e){ DATA.users.pop(); toast(e.message); }
