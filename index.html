@@ -775,9 +775,9 @@ function startMultiplayer(){
 
 function connectWS(){
   // WebSocket 服务器地址 - 部署时需要替换为实际服务器地址
-  const WS_HOST = location.hostname.startsWith('127.') || location.hostname === 'localhost' 
-    ? 'ws://localhost:9090' 
-    : 'wss://your-server-domain.com:9090';
+  const WS_HOST = location.protocol === 'https:'
+    ? 'wss://xn--ftwy9scrdzuf.cn/ws'               // 正式 wss 端点（nginx 443 反代）
+    : 'ws://' + (location.hostname || 'localhost') + ':9090';
   
   // 尝试连接本地或远程服务器
   const url = WS_HOST;
@@ -855,8 +855,14 @@ function renderMpQuestion(msg){
   currentAnswer = answer;
   
   // 生成选项
+  const spread = Math.max(8, Math.round(Math.abs(answer) * 0.12));
   const opts = new Set([answer]);
-  while(opts.size < 4) opts.add(answer + Math.floor(Math.random() * 21) - 10);
+  let guard = 0;
+  while(opts.size < 4 && guard++ < 300){
+    let v = answer + Math.floor(Math.random() * (spread * 2 + 1)) - spread;
+    if (v < 0) v = answer + Math.floor(Math.random() * spread + 1);
+    if (v !== answer) opts.add(v);
+  }
   const optsArr = Array.from(opts).sort(() => Math.random() - 0.5);
   
   const pool = optsArr.map((o, idx) => `<button class="opt" onclick="submitMpAnswer(${idx}, ${o})" id="opt${idx}">${o}</button>`).join('');
