@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "code": "WZXB-6ZNN-64V3-4RNB",
+      "level": "basic",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdAt": "2026-12-13T04:46:43.264Z"
+    },
+    {
+      "code": "WZXB-26YD-VAF8-45GZ",
+      "level": "basic",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdAt": "2026-12-13T04:46:43.264Z"
+    }
+  ],
+  "updatedAt": "2026-12-13T04:46:43.264Z"
+}
