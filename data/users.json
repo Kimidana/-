@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T00:14:46.825Z",
+  "updatedAt": "2026-12-13T00:18:53.345Z",
   "users": [
     {
       "contact": "13587236619",
@@ -19,6 +19,15 @@
       "status": "active",
       "createdAt": "2026-12-12T23:19:37.823Z",
       "level": "premium"
+    },
+    {
+      "contact": "测试用户-普通19",
+      "name": "测试用户-普通19",
+      "amount": "19",
+      "note": "用户自主申请·普通",
+      "status": "active",
+      "level": "basic",
+      "createdAt": "2026-12-13T00:18:53.345Z"
     }
   ],
   "requests": [
@@ -35,7 +44,7 @@
     {
       "contact": "测试用户-普通19",
       "ts": 1797121050989,
-      "status": "pending",
+      "status": "approved",
       "p": "basic"
     },
     {
