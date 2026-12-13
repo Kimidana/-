@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:20:26.183Z",
+  "updatedAt": "2026-12-13T00:05:46.804Z",
   "users": [
     {
       "contact": "13587236619",
@@ -18,7 +18,7 @@
       "note": "用户自主申请",
       "status": "active",
       "createdAt": "2026-12-12T23:19:37.823Z",
-      "level": "basic"
+      "level": "premium"
     }
   ],
   "requests": [
