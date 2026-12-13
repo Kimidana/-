@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T00:14:20.026Z",
+  "updatedAt": "2026-12-13T00:14:28.260Z",
   "users": [
     {
       "contact": "13587236619",
@@ -26,7 +26,7 @@
       "amount": "19",
       "note": "",
       "status": "active",
-      "level": "basic",
+      "level": "premium",
       "createdAt": "2026-12-13T00:14:20.026Z"
     }
   ],
