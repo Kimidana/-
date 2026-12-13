@@ -197,9 +197,52 @@
 
   footer{ text-align:center; color:var(--muted); font-size:12px; margin-top:36px; }
   @media(max-width:520px){ .options{grid-template-columns:1fr} h1.title{font-size:32px} .vs-battle{flex-direction:column;align-items:center} }
+
+/* ===== AI 小老师 ===== */
+.ai-fab{
+  position:fixed; right:18px; bottom:86px; z-index:9000;
+  width:56px; height:56px; border-radius:50%; border:none;
+  background:linear-gradient(135deg,#6c8cff,#a86bff); color:#fff;
+  font-size:26px; line-height:1; cursor:pointer;
+  box-shadow:0 8px 24px rgba(108,140,255,.45);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .18s;
+}
+.ai-fab:active{ transform:scale(.92); }
+.ai-mask{
+  position:fixed; inset:0; background:rgba(12,16,32,.55); z-index:9001;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.ai-mask.on{ display:flex; }
+.ai-panel{
+  width:100%; max-width:520px; max-height:78vh; background:#fff;
+  border-radius:20px 20px 0 0; padding:18px 18px 24px; overflow-y:auto;
+  box-shadow:0 -8px 30px rgba(0,0,0,.18);
+}
+.ai-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.ai-title{ font-size:17px; font-weight:800; color:#243; }
+.ai-close{ border:none; background:#f0f2f8; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer; color:#667; }
+.ai-q{ font-size:14px; color:#7a839c; background:#f6f7fb; border-radius:10px; padding:10px 12px; margin-bottom:12px; line-height:1.5; }
+.ai-body{ font-size:15.5px; line-height:1.85; color:#243; white-space:pre-wrap; word-break:break-word; }
+.ai-body .cursor{ display:inline-block; width:8px; height:16px; background:#6c8cff; animation:blink .9s steps(1) infinite; vertical-align:-2px; }
+@keyframes blink{ 50%{ opacity:0; } }
+.ai-loading{ color:#8b93a8; font-size:14px; }
 </style>
 </head>
 <body>
+
+<button class="ai-fab" id="aiFab" onclick="openAI()" title="不懂？问小老师">🤖</button>
+<div class="ai-mask" id="aiMask" onclick="if(event.target===this)closeAI()">
+  <div class="ai-panel">
+    <div class="ai-head">
+      <div class="ai-title">🤖 小老师讲解</div>
+      <button class="ai-close" onclick="closeAI()">✕</button>
+    </div>
+    <div class="ai-q" id="aiQ"></div>
+    <div class="ai-body" id="aiBody"></div>
+  </div>
+</div>
+
 <div class="stars" id="stars"></div>
 
 <div class="wrap">
@@ -986,6 +1029,126 @@ window.checkVw=function(idx){
     vwI++; setTimeout(vwDraw,1000);
   }
 };
+
+
+/* ================= AI 小老师 ================= */
+let aiWs = null, aiTried = false;
+
+const AI_ENDPOINT = (location.protocol === 'https:' ? 'https://xn--ftwy9scrdzuf.cn' : ('http://' + location.hostname)) + '/ai';
+
+function currentQuestionText(){
+  const box = document.getElementById('mpQ');
+  if (box && box.offsetParent !== null && box.textContent.trim()) return box.textContent.trim();
+  const q = document.querySelector('.question');
+  if (q && q.textContent.trim()) return q.textContent.trim().replace(/\s+/g,' ').slice(0,200);
+  const opts = document.querySelector('.options');
+  if (opts && opts.textContent.trim()) return opts.textContent.trim().replace(/\s+/g,' ').slice(0,200);
+  return '';
+}
+
+function openAI(){
+  const q = currentQuestionText();
+  if (!q){ alert('先打开一道题，再问我哦～'); return; }
+  $('aiQ').textContent = '题目：' + q;
+  $('aiBody').innerHTML = '<span class="ai-loading">小老师正在看题…</span>';
+  $('aiMask').classList.add('on');
+  askAI(q);
+}
+
+function closeAI(){
+  if (aiWs){ try{ aiWs.close(); }catch(e){} aiWs = null; }
+  $('aiMask').classList.remove('on');
+}
+
+function aiUrl(){
+  if (location.protocol === 'https:') return 'wss://' + location.host + '/ws';
+  return 'ws://' + (location.hostname || 'localhost') + ':9090';
+}
+
+function askAI(q){
+  aiTried = false;
+  const body = $('aiBody');
+  let text = '';
+  let done = false;
+
+  const finish = (msg) => {
+    done = true;
+    body.textContent = msg;
+  };
+
+  const fallbackFetch = () => {
+    if (done || aiTried) return;
+    aiTried = true;
+    fetchAI(q, body);
+  };
+
+  try{
+    const ws = new WebSocket(aiUrl());
+    aiWs = ws;
+
+    const timer = setTimeout(() => { if (!text) { try{ ws.close(); }catch(e){} fallbackFetch(); } }, 7000);
+
+    ws.onopen = () => { ws.send(JSON.stringify({ type:'ai', question:q })); };
+
+    ws.onmessage = (ev) => {
+      let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      if (m.type === 'ai_chunk'){
+        text += m.text;
+        body.innerHTML = escapeHtml(text) + '<span class="cursor"></span>';
+        const panel = $('aiMask').querySelector('.ai-panel');
+        if (panel) panel.scrollTop = 9e9;
+      } else if (m.type === 'ai_done'){
+        clearTimeout(timer); done = true;
+        body.textContent = text || '这道题我还没想好，换个方式再问问我？';
+        try{ ws.close(); }catch(e){}
+      } else if (m.type === 'ai_error'){
+        clearTimeout(timer);
+        if (!text){ try{ ws.close(); }catch(e){} fallbackFetch(); }
+        else finish(text + '\n（中断：' + (m.message || '') + '）');
+      }
+    };
+
+    ws.onerror = () => { clearTimeout(timer); fallbackFetch(); };
+    ws.onclose = () => { clearTimeout(timer); if (!text) fallbackFetch(); };
+  }catch(e){
+    fallbackFetch();
+  }
+}
+
+async function fetchAI(q, body){
+  try{
+    const res = await fetch(AI_ENDPOINT, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    if (!res.ok){ body.textContent = '小老师暂时忙不过来（' + res.status + '），等会儿再问我吧。'; return; }
+    if (!res.body || typeof res.body.getReader !== 'function'){
+      const full = await res.text();
+      body.textContent = full || '这道题我还没想好，换个方式再问问我？';
+      return;
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let text = '';
+    body.innerHTML = '<span class="cursor"></span>';
+    while(true){
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += dec.decode(value, { stream:true });
+      body.innerHTML = escapeHtml(text) + '<span class="cursor"></span>';
+      const panel = $('aiMask').querySelector('.ai-panel');
+      if (panel) panel.scrollTop = 9e9;
+    }
+    body.textContent = text || '这道题我还没想好，换个方式再问问我？';
+  }catch(e){
+    body.textContent = '网络有点问题：' + (e && e.message ? e.message : e) + '\n请把这个提示截图发给管理员';
+  }
+}
+
+function escapeHtml(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 
 /* ================= 初始化 ================= */
 renderGradeBar();
