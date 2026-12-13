@@ -515,15 +515,15 @@ const WB_API="https://api.github.com/repos/Kimidana/-/contents/data/wordbank.jso
 async function loadWordBank(){
   try{
     const r=await fetch(WB_CDN+"?t="+Date.now(),{cache:'no-store'});
-    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
+    if(r.ok){ const d=await r.json(); if(d&&d.version>=3&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
   }catch(e){}
   try{
     const r=await fetch(WB_RAW+"?t="+Date.now(),{cache:'no-store'});
-    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
+    if(r.ok){ const d=await r.json(); if(d&&d.version>=3&&d.idioms&&d.idioms['12']){ CLOUD=d; return; } }
   }catch(e){}
   try{
     const r=await fetch(WB_API+"?t="+Date.now(),{headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'});
-    if(r.ok){ const d=await r.json(); if(d&&d.idioms) CLOUD=d; }
+    if(r.ok){ const d=await r.json(); if(d&&d.idioms&&d.version>=3) CLOUD=d; }
   }catch(e){}
 }
 /* 按年级取词库：云端优先，内置兜底；非 VIP 每级仅开放 20 条 */
