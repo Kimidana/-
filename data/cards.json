@@ -20,9 +20,9 @@
     {
       "code": "WZXP-SE87-XH4T-QA6H",
       "level": "premium",
-      "used": false,
-      "usedBy": null,
-      "usedAt": null,
+      "used": true,
+      "usedBy": "测试卡密用户",
+      "usedAt": "2026-12-13T04:46:51.146Z",
       "createdAt": "2026-12-13T04:46:45.605Z"
     },
     {
@@ -34,5 +34,5 @@
       "createdAt": "2026-12-13T04:46:45.605Z"
     }
   ],
-  "updatedAt": "2026-12-13T04:46:45.605Z"
+  "updatedAt": "2026-12-13T04:46:51.146Z"
 }
