@@ -464,8 +464,9 @@ function pickPlan(p){
   if(vipLevel==='premium' && p!=='premium') return;
   chosenPlan = p;
   const b=$('planBasic'), m=$('planPremium');
-  if(b) b.style.cssText = b.style.cssText.replace(/border:2px solid [^;]+;/,'border:2px solid '+(p==='basic'?'#ffd700':'rgba(255,255,255,.15)')+';').replace(/background:[^;]+;/,'background:'+(p==='basic'?'rgba(255,215,0,.08)':'transparent')+';');
-  if(m) m.style.cssText = m.style.cssText.replace(/border:2px solid [^;]+;/,'border:2px solid '+(p==='premium'?'#ffd700':'rgba(255,255,255,.15)')+';').replace(/background:[^;]+;/,'background:'+(p==='premium'?'rgba(255,215,0,.08)':'transparent')+';');
+  const on=el=>{ if(!el)return; el.style.borderColor='#ffd700'; el.style.background='rgba(255,215,0,.08)'; };
+  const off=el=>{ if(!el)return; el.style.borderColor='rgba(255,255,255,.15)'; el.style.background='transparent'; };
+  if(p==='basic'){ on(b); off(m); } else { on(m); off(b); }
   const price = p==='premium' ? 39 : 19;
   const name = p==='premium' ? '高级 VIP' : '普通 VIP';
   if($('vipPriceNum')) $('vipPriceNum').textContent='¥'+price;
