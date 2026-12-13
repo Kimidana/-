@@ -16,7 +16,23 @@
       "usedBy": null,
       "usedAt": null,
       "createdAt": "2026-12-13T04:46:43.264Z"
+    },
+    {
+      "code": "WZXP-SE87-XH4T-QA6H",
+      "level": "premium",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdAt": "2026-12-13T04:46:45.605Z"
+    },
+    {
+      "code": "WZXP-9MPJ-NJN8-TEDM",
+      "level": "premium",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdAt": "2026-12-13T04:46:45.605Z"
     }
   ],
-  "updatedAt": "2026-12-13T04:46:43.264Z"
+  "updatedAt": "2026-12-13T04:46:45.605Z"
 }
