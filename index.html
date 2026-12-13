@@ -350,6 +350,14 @@
       <div class="pay-name">收款方：薯片(**鑫)</div>
       <div class="pay-tip">一次性付费 · 永久有效，支付后点击下方按钮解锁</div>
     </div>
+    <div style="margin:14px 0 4px;padding:12px;border-radius:12px;background:rgba(108,140,255,.08);border:1px solid rgba(108,140,255,.25);">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">🎟 有卡密？直接激活</div>
+      <div style="display:flex;gap:8px;">
+        <input id="redeemCode" placeholder="WZXB-XXXX-XXXX-XXXX" style="flex:1;min-width:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:13px;outline:none;" />
+        <button class="btn btn-primary" style="padding:10px 16px;font-size:13px;flex:none;" onclick="redeemCard()">激活</button>
+      </div>
+      <div id="redeemMsg" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+    </div>
     <div class="modal-buttons" style="flex-direction:column;gap:10px;">
       <p style="text-align:center;font-size:11px;margin:0;"><a href="javascript:void(0)" onclick="clearIdentity()" style="color:var(--accent2);text-decoration:none;">不是我？重新填写身份</a></p>
       <input id="vipIdInput" placeholder="输入你的手机号或昵称（用于识别身份）" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:14px;outline:none;" />
@@ -405,6 +413,38 @@ let isVip = false;                                  // 由服务端判定
 let vipLevel = 'none';                              // none | basic | premium
 let chosenPlan = 'basic';                           // 弹窗当前选择的套餐
 function normContact(s){ return String(s||'').replace(/[\s\u200b-\u200f\uFEFF]/g,''); }
+
+const API_BASE = 'https://xn--ftwy9scrdzuf.cn/api';
+
+async function redeemCard(){
+  const el = $('redeemCode'), msg = $('redeemMsg');
+  const code = (el.value || '').trim();
+  const contact = localStorage.getItem('lp_contact') || '';
+  if (!code) { msg.style.color = '#ff9d9d'; msg.textContent = '请输入卡密'; return; }
+  if (!contact) { msg.style.color = '#ff9d9d'; msg.textContent = '请先在下面填写你的手机号或昵称'; return; }
+  msg.style.color = 'var(--muted)';
+  msg.textContent = '正在激活…';
+  try {
+    const r = await fetch(API_BASE + '/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, contact: contact })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      msg.style.color = '#4ecda3';
+      msg.textContent = '✅ ' + d.message + '，正在刷新…';
+      el.value = '';
+      setTimeout(function(){ closeVip(); if (typeof loadVip === 'function') loadVip(); }, 1000);
+    } else {
+      msg.style.color = '#ff9d9d';
+      msg.textContent = '❌ ' + (d.error || '激活失败');
+    }
+  } catch (e) {
+    msg.style.color = '#ff9d9d';
+    msg.textContent = '网络错误，请稍后再试';
+  }
+}
 const VIP_LIMITS = {none:20, basic:50, premium:100};
 let vipContact = localStorage.getItem('lp_contact')||'';
 const VIP_DB_URL = "https://cdn.jsdelivr.net/gh/Kimidana/-@main/data/users.json";
