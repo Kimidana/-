@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T09:07:33.565Z",
+  "updatedAt": "2026-12-13T10:42:33.068Z",
   "users": [
     {
       "contact": "13587236619",
@@ -64,6 +64,15 @@
       "status": "active",
       "level": "premium",
       "createdAt": "2026-12-13T09:07:25.922Z"
+    },
+    {
+      "contact": "小艺Claw",
+      "name": "小艺Claw",
+      "amount": "39",
+      "note": "",
+      "status": "active",
+      "level": "premium",
+      "createdAt": "2026-12-13T10:42:33.068Z"
     }
   ],
   "requests": [
