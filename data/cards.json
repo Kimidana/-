@@ -32,7 +32,15 @@
       "usedBy": null,
       "usedAt": null,
       "createdAt": "2026-12-13T04:46:45.605Z"
+    },
+    {
+      "code": "WZXB-MXPG-GBC9-CNER",
+      "level": "basic",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdAt": "2026-12-13T04:47:37.168Z"
     }
   ],
-  "updatedAt": "2026-12-13T04:46:51.146Z"
+  "updatedAt": "2026-12-13T04:47:37.168Z"
 }
