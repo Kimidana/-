@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T04:46:51.146Z",
+  "updatedAt": "2026-12-13T04:47:41.149Z",
   "users": [
     {
       "contact": "13587236619",
@@ -46,6 +46,15 @@
       "status": "active",
       "level": "premium",
       "createdAt": "2026-12-13T04:46:51.146Z"
+    },
+    {
+      "contact": "端到端测试",
+      "name": "端到端测试",
+      "amount": "19",
+      "note": "卡密激活",
+      "status": "active",
+      "level": "basic",
+      "createdAt": "2026-12-13T04:47:41.149Z"
     }
   ],
   "requests": [
