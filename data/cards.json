@@ -36,11 +36,11 @@
     {
       "code": "WZXB-MXPG-GBC9-CNER",
       "level": "basic",
-      "used": false,
-      "usedBy": null,
-      "usedAt": null,
+      "used": true,
+      "usedBy": "端到端测试",
+      "usedAt": "2026-12-13T04:47:41.149Z",
       "createdAt": "2026-12-13T04:47:37.168Z"
     }
   ],
-  "updatedAt": "2026-12-13T04:47:37.168Z"
+  "updatedAt": "2026-12-13T04:47:41.149Z"
 }
